@@ -7,7 +7,7 @@ who abuse returns. This project builds the data platform that finds them, on abo
 ## Progress
 
 - [x] 1. Source database and daily replay (Postgres, Docker, Python)
-- [ ] 2. CDC ingestion into Snowflake
+- [x] 2. CDC ingestion into Snowflake
 - [ ] 3. dbt models, tests and snapshots
 - [ ] 4. Airflow orchestration
 - [ ] 5. Terraform and GitHub Actions
@@ -65,6 +65,17 @@ updates are what CDC (change data capture) picks up in step 2. The replay runs u
 
 To stop and keep the data: `docker compose stop`. To delete the database:
 `docker compose down -v`.
+
+## Run step 2
+
+Follow [docs/step-2-cdc.md](docs/step-2-cdc.md). It sets up Airbyte and Snowflake, one small
+part at a time.
+
+![Airbyte sync history: one sync that did not complete, then two that succeeded](docs/images/airbyte-syncs.png)
+
+*The first load was about 584,000 records. The connection to Postgres dropped partway, and
+the next sync finished the job. After one new day in the shop, CDC loaded only the 1,090
+records that were new or changed. The order counts in Snowflake then matched Postgres.*
 
 ## The data
 

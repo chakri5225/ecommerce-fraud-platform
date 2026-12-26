@@ -1,3 +1,4 @@
+\pset pager off
 \pset footer off
 \echo '1. How big is the shop? (money is in Brazilian reais)'
 SELECT (SELECT count(DISTINCT customer_unique_id) FROM shop.customers) AS people,

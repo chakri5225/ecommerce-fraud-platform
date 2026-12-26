@@ -38,5 +38,13 @@ services:
       postgres:
         condition: service_healthy
 
+  # Runs only when you call it: docker compose run --rm snowflake-keys
+  snowflake-keys:
+    image: postgres:16   # already downloaded, and it includes openssl
+    profiles: ["tools"]
+    entrypoint: ["sh", "/snowflake/make_keys.sh"]
+    volumes:
+      - ./snowflake:/snowflake
+
 volumes:
   pgdata:
