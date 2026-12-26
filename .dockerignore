@@ -1,0 +1,5 @@
+.git
+data
+reports
+snowflake/keys
+dbt/target

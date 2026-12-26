@@ -7,9 +7,12 @@ script reads both sides.
   recall:    of all real fraud, how much was flagged
 """
 import os
+import warnings
 
 import psycopg
 import snowflake.connector
+
+warnings.filterwarnings("ignore", category=FutureWarning, module="snowflake")
 
 CASES = {
     "returns": {

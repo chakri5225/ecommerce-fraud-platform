@@ -22,6 +22,9 @@ make() {  # private key file, template, setup script
 make private_key.p8 setup.template.sql setup.sql
 make dbt_key.p8 dbt_setup.template.sql dbt_setup.sql
 
+# Airflow runs as an ordinary user, not as root. It reads dbt's key through its group.
+chmod 640 keys/dbt_key.p8
+
 echo
 echo "Scripts for Snowflake: snowflake/keys/setup.sql (Airbyte), snowflake/keys/dbt_setup.sql (dbt)"
 echo "Never share the .p8 files."

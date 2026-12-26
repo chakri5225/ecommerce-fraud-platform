@@ -73,5 +73,49 @@ services:
       postgres:
         condition: service_healthy
 
+  # Start: docker compose up -d --build airflow     Open: http://localhost:8080
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    image: ecommerce-fraud-airflow
+    profiles: ["airflow"]
+    command: ["standalone"]     # every part of Airflow in one small container
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /project/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # no login; only this computer can open it
+      AIRFLOW__API__WORKERS: "1"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+      PYTHONPATH: /project/dbt
+      DBT_PROFILES_DIR: /project/dbt
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      AIRBYTE_URL: http://host.docker.internal:8000
+      AIRBYTE_CONNECTION_ID: ${AIRBYTE_CONNECTION_ID:-}
+      AIRBYTE_CLIENT_ID: ${AIRBYTE_CLIENT_ID:-}
+      AIRBYTE_CLIENT_SECRET: ${AIRBYTE_CLIENT_SECRET:-}
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - airflow:/opt/airflow
+      - ./airflow:/project/airflow:ro
+      - ./dbt:/project/dbt:ro
+      - ./generator:/project/generator:ro
+      - ./reports:/project/reports
+      - ./data/raw:/data:ro
+      - ./snowflake/keys:/keys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
+  airflow:
   pgdata:

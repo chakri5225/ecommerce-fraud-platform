@@ -9,7 +9,7 @@ who abuse returns. This project builds the data platform that finds them, on abo
 - [x] 1. Source database and daily replay (Postgres, Docker, Python)
 - [x] 2. CDC ingestion into Snowflake
 - [x] 3. dbt models, tests and snapshots
-- [ ] 4. Airflow orchestration
+- [x] 4. Airflow orchestration
 - [ ] 5. Terraform and GitHub Actions
 - [ ] 6. LLM classification of return reasons
 - [ ] 7. Power BI dashboard
@@ -111,6 +111,20 @@ on what was known when it was requested, and honest picky shoppers look much the
 
 The fraud is simulated, so these numbers show that the method works on planted patterns.
 They don't predict how it would do in a real shop.
+
+## Run step 4
+
+Follow [docs/step-4-airflow.md](docs/step-4-airflow.md). Airflow runs the whole day in order:
+new orders, sync to Snowflake, dbt, scoring and a list of returns to review before refunding.
+A second pipeline checks every hour that changes aren't piling up in Postgres.
+
+Airbyte and Airflow together need more memory than a small laptop has. So the daily pipeline
+waits until Snowflake matches Postgres, however the sync was started, and then carries on.
+
+![Airflow showing the daily_fraud_pipeline run with all eight tasks green](docs/images/airflow-daily-run.png)
+
+*A finished daily run on real Snowflake. The 1m 22s covers only the last part of the run, from
+dbt onward. It leaves out the Airbyte sync, which ran while Airflow was stopped.*
 
 ## The data
 
