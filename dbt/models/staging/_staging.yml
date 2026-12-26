@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_customers'), field: customer_id}
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [created, approved, processing, invoiced, shipped, delivered, canceled, unavailable]}
+
+  - name: stg_order_items
+    data_tests:
+      - unique_together:
+          arguments: {columns: [order_id, order_item_id]}
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_products'), field: product_id}
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_sellers'), field: seller_id}
+
+  - name: stg_order_payments
+    data_tests:
+      - unique_together:
+          arguments: {columns: [order_id, payment_sequential]}
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: person_id
+        data_tests: [not_null]
+
+  - name: stg_sellers
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: stg_order_reviews
+    data_tests:
+      - unique_together:
+          arguments: {columns: [review_id, order_id]}
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+
+  - name: stg_checkout_sessions
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: stg_seller_logins
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: stg_returns
+    columns:
+      - name: return_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: return_status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [requested, received, refunded]}
+      - name: reason_code
+        data_tests:
+          - accepted_values:
+              arguments: {values: [wrong_size, defective, not_as_described, changed_mind, not_received]}

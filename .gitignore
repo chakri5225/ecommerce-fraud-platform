@@ -9,3 +9,9 @@ data/raw/*
 
 # Private keys
 snowflake/keys/
+
+# dbt output
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml

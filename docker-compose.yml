@@ -46,5 +46,32 @@ services:
     volumes:
       - ./snowflake:/snowflake
 
+  # Runs only when you call it: docker compose run --rm dbt build
+  dbt: &dbt
+    build: ./dbt
+    image: ecommerce-fraud-dbt
+    profiles: ["tools"]
+    environment:
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      DBT_PROFILES_DIR: /project
+    volumes:
+      - ./dbt:/project
+      - ./snowflake/keys:/keys:ro
+
+  # Compares the results with the answer key: docker compose run --rm score
+  score:
+    <<: *dbt
+    entrypoint: ["python", "score.py"]
+    environment:
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:

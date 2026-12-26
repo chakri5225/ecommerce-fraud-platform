@@ -1,16 +1,27 @@
 #!/bin/sh
-# Makes the key pair Airbyte uses to sign in to Snowflake, and a setup script with
-# the public half filled in. The private half stays in snowflake/keys, which Git ignores.
+# Makes the keys that Airbyte and dbt use to sign in to Snowflake, and setup scripts with
+# the public halves filled in. Everything goes to snowflake/keys, which Git ignores.
 set -eu
 cd /snowflake
 mkdir -p keys
-if [ -f keys/private_key.p8 ]; then
-  echo "Using the key you already have."
-else
-  openssl genrsa 2048 2>/dev/null | openssl pkcs8 -topk8 -inform PEM -nocrypt -out keys/private_key.p8
-fi
-public_key=$(openssl rsa -in keys/private_key.p8 -pubout 2>/dev/null | grep -v '^-----' | tr -d '\r\n')
-sed -e "s|__PUBLIC_KEY__|$public_key|" -e '2,3d' setup.template.sql > keys/setup.sql
-sed -i '1a -- Made by the snowflake-keys command. Paste all of it into a Snowflake SQL worksheet.' keys/setup.sql
-echo "Made snowflake/keys/setup.sql       paste this into Snowflake"
-echo "Made snowflake/keys/private_key.p8  paste this into Airbyte, and never share it"
+
+make() {  # private key file, template, setup script
+  if [ -f "keys/$1" ]; then
+    echo "$1: using the key you already have"
+  else
+    openssl genrsa 2048 2>/dev/null | openssl pkcs8 -topk8 -inform PEM -nocrypt -out "keys/$1"
+    echo "$1: made a new key"
+  fi
+  public_key=$(openssl rsa -in "keys/$1" -pubout 2>/dev/null | grep -v '^-----' | tr -d '\r\n')
+  {
+    echo "-- Paste all of this into a Snowflake SQL worksheet and run it."
+    sed -e '/^USE ROLE/,$!d' -e "s|__PUBLIC_KEY__|$public_key|" "$2"
+  } > "keys/$3"
+}
+
+make private_key.p8 setup.template.sql setup.sql
+make dbt_key.p8 dbt_setup.template.sql dbt_setup.sql
+
+echo
+echo "Scripts for Snowflake: snowflake/keys/setup.sql (Airbyte), snowflake/keys/dbt_setup.sql (dbt)"
+echo "Never share the .p8 files."

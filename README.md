@@ -8,7 +8,7 @@ who abuse returns. This project builds the data platform that finds them, on abo
 
 - [x] 1. Source database and daily replay (Postgres, Docker, Python)
 - [x] 2. CDC ingestion into Snowflake
-- [ ] 3. dbt models, tests and snapshots
+- [x] 3. dbt models, tests and snapshots
 - [ ] 4. Airflow orchestration
 - [ ] 5. Terraform and GitHub Actions
 - [ ] 6. LLM classification of return reasons
@@ -76,6 +76,41 @@ part at a time.
 *The first load was about 584,000 records. The connection to Postgres dropped partway, and
 the next sync finished the job. After one new day in the shop, CDC loaded only the 1,090
 records that were new or changed. The order counts in Snowflake then matched Postgres.*
+
+## Run step 3
+
+Follow [docs/step-3-dbt.md](docs/step-3-dbt.md). dbt cleans the raw data, applies the fraud
+rules, tests the result and keeps the history of every order and return.
+
+| Main table (`FRAUD_ANALYTICS.MARTS`) | One row is |
+|---|---|
+| `fct_return_risk` | a return, with the fraud rules it breaks |
+| `fct_order_risk` | an order and seller, with signs that the seller bought from itself |
+| `customer_risk`, `seller_risk` | a person or a seller, with a risk level |
+| `daily_summary` | a day, with sales, refunds and flagged amounts |
+
+Results on **simulated fraud**, measured in Snowflake against the answer key, with the shop at
+2 June 2018 (7,771 returns and 87,482 orders with items):
+
+| | Precision | Recall |
+|---|---|---|
+| Return abuse | 74% | 72% |
+| Fake seller orders | 99% | 91% |
+
+| Pattern | Caught |
+|---|---|
+| Empty box | 299 of 301 |
+| Return ring | 139 of 152 |
+| "Not received" abuse | 198 of 289 |
+| Serial returner | 326 of 598 |
+| Fake seller | 914 of 1,004 |
+
+Precision is the share of flagged cases that are really fraud. Recall is the share of all
+fraud that was flagged. Serial returners are the hardest, because each return is judged only
+on what was known when it was requested, and honest picky shoppers look much the same.
+
+The fraud is simulated, so these numbers show that the method works on planted patterns.
+They don't predict how it would do in a real shop.
 
 ## The data
 

@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: fct_return_risk
+    description: Every return, with the fraud rules it breaks
+    columns:
+      - name: return_id
+        data_tests: [unique, not_null]
+      - name: main_reason
+        data_tests:
+          - accepted_values:
+              arguments: {values: [empty_box, shared_device, repeat_not_received, high_return_rate]}
+
+  - name: fct_order_risk
+    description: Every order and seller, with signs of a seller buying from itself
+    data_tests:
+      - unique_together:
+          arguments: {columns: [order_id, seller_id]}
+
+  - name: customer_risk
+    description: People who returned something, with a risk level
+    columns:
+      - name: person_id
+        data_tests: [unique, not_null]
+      - name: risk_level
+        data_tests:
+          - accepted_values:
+              arguments: {values: [low, medium, high]}
+
+  - name: seller_risk
+    description: Sellers, with a risk level
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: risk_level
+        data_tests:
+          - accepted_values:
+              arguments: {values: [low, medium, high]}
+
+  - name: daily_summary
+    description: Daily totals for the dashboard
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: return_rules_flag_the_right_returns
+    description: One made-up return per rule, plus two honest ones that must stay unflagged
+    model: fct_return_risk
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('int_return_history')
+        rows:
+          - {return_id: light_box, reason_code: defective, weight_ratio: 0.2, earlier_returns: 0, earlier_not_received_claims: 0, people_on_device: 1}
+          - {return_id: missing_part, reason_code: defective, weight_ratio: 0.8, earlier_returns: 0, earlier_not_received_claims: 0, people_on_device: 1}
+          - {return_id: second_claim, reason_code: not_received, earlier_returns: 1, earlier_not_received_claims: 1, earlier_return_rate: 0.2, people_on_device: 1}
+          - {return_id: family, reason_code: changed_mind, weight_ratio: 1.0, earlier_returns: 0, earlier_not_received_claims: 0, people_on_device: 2}
+          - {return_id: ring, reason_code: changed_mind, weight_ratio: 1.0, earlier_returns: 0, earlier_not_received_claims: 0, people_on_device: 4}
+          - {return_id: habit, reason_code: changed_mind, weight_ratio: 1.0, earlier_returns: 3, earlier_not_received_claims: 0, earlier_return_rate: 0.6, people_on_device: 1}
+    expect:
+      rows:
+        - {return_id: light_box, is_flagged: true, main_reason: empty_box}
+        - {return_id: missing_part, is_flagged: false, main_reason: null}
+        - {return_id: second_claim, is_flagged: true, main_reason: repeat_not_received}
+        - {return_id: family, is_flagged: false, main_reason: null}
+        - {return_id: ring, is_flagged: true, main_reason: shared_device}
+        - {return_id: habit, is_flagged: true, main_reason: high_return_rate}

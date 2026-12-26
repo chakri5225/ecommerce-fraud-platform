@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: shop
+    description: The shop's tables, copied from Postgres by Airbyte. The answer key is not here.
+    database: "{{ env_var('RAW_DATABASE', 'FRAUD_RAW') }}"
+    schema: SHOP
+    config:
+      loaded_at_field: _airbyte_extracted_at
+      freshness:
+        warn_after: {count: 2, period: day}
+    tables:
+      - name: orders
+      - name: returns
+      - name: customers
+        config: {freshness: null}
+      - name: order_items
+        config: {freshness: null}
+      - name: order_payments
+        config: {freshness: null}
+      - name: order_reviews
+        config: {freshness: null}
+      - name: checkout_sessions
+        config: {freshness: null}
+      # These never change after the first sync
+      - name: sellers
+        config: {freshness: null}
+      - name: products
+        config: {freshness: null}
+      - name: category_translation
+        config: {freshness: null}
+      - name: seller_logins
+        config: {freshness: null}

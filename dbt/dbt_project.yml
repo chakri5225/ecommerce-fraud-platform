@@ -1,0 +1,30 @@
+name: fraud
+version: "1.0.0"
+profile: fraud
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  fraud:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+snapshots:
+  fraud:
+    +schema: snapshots
+
+# The fraud rules' limits, in one place
+vars:
+  empty_box_weight_ratio: 0.5       # a returned parcel lighter than this share of the product
+  people_per_device: 3              # families share a device too, so two people is not enough
+  repeat_not_received_claims: 1     # earlier "never arrived" claims by the same person
+  min_earlier_returns: 2            # earlier returns needed before the return rate counts
+  high_return_rate: 0.5
+  repeat_orders_same_seller: 3      # earlier orders by one person from one seller

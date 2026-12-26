@@ -1,0 +1,10 @@
+version: 2
+
+snapshots:
+  - name: orders_history
+    description: Keeps every version of a row, so old statuses are not lost when Airbyte updates it
+    relation: ref('stg_orders')
+    config:
+      unique_key: order_id
+      strategy: timestamp
+      updated_at: updated_at

@@ -1,0 +1,10 @@
+version: 2
+
+snapshots:
+  - name: returns_history
+    description: Keeps every version of a row, so old statuses are not lost when Airbyte updates it
+    relation: ref('stg_returns')
+    config:
+      unique_key: return_id
+      strategy: timestamp
+      updated_at: updated_at

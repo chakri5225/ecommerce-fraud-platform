@@ -1,0 +1,13 @@
+fraud:
+  target: main
+  outputs:
+    main:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') | trim | replace('https://', '') | replace('.snowflakecomputing.com', '') }}"
+      user: DBT_USER
+      role: DBT_ROLE
+      private_key_path: /keys/dbt_key.p8
+      warehouse: TRANSFORM_WH
+      database: FRAUD_ANALYTICS
+      schema: DEV
+      threads: 4
