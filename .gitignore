@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+
+# The Olist license is non-commercial, so the data is downloaded, never committed
+data/raw/*
+!data/raw/.gitkeep
