@@ -37,6 +37,18 @@ models:
           - accepted_values:
               arguments: {values: [low, medium, high]}
 
+  - name: return_reasons
+    description: Every return, with the reason the customer picked and the one the AI read in the text
+    columns:
+      - name: return_id
+        data_tests: [unique, not_null]
+
+  - name: review_complaints
+    description: Bad reviews with a comment, and the reason the AI read in it
+    data_tests:
+      - unique_together:
+          arguments: {columns: [review_id, order_id]}
+
   - name: daily_summary
     description: Daily totals for the dashboard
     columns:

@@ -71,5 +71,17 @@ with DAG(
         bash_command=f"{PYTHON} /project/airflow/scripts/fraud_report.py",
     )
 
+    # Off to the side, so a problem with the AI service never holds up the fraud report
+    classify_messages = BashOperator(
+        task_id="classify_messages",
+        bash_command=f"{PYTHON} /project/llm/classify.py",
+    )
+
+    dbt_reasons = BashOperator(
+        task_id="dbt_reasons",
+        bash_command=f"{DBT} build --select source:llm+",
+    )
+
     simulate_day >> start_sync >> wait_for_snowflake
     wait_for_snowflake >> dbt_staging >> dbt_snapshots >> dbt_marts >> [score, fraud_report]
+    dbt_marts >> classify_messages >> dbt_reasons

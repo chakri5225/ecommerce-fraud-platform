@@ -73,6 +73,19 @@ services:
       postgres:
         condition: service_healthy
 
+  # Asks the AI model about new messages: docker compose run --rm classify
+  classify:
+    <<: *dbt
+    entrypoint: ["python", "/llm/classify.py"]
+    environment:
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_URL: ${LLM_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+    volumes:
+      - ./llm:/llm:ro
+      - ./snowflake/keys:/keys:ro
+
   # Runs only when you call it: docker compose run --rm terraform plan
   terraform:
     image: hashicorp/terraform:1.17.3
@@ -106,6 +119,9 @@ services:
       DBT_TARGET_PATH: /tmp/dbt/target
       DBT_LOG_PATH: /tmp/dbt/logs
       SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_URL: ${LLM_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
       AIRBYTE_URL: http://host.docker.internal:8000
       AIRBYTE_CONNECTION_ID: ${AIRBYTE_CONNECTION_ID:-}
       AIRBYTE_CLIENT_ID: ${AIRBYTE_CLIENT_ID:-}
@@ -121,6 +137,7 @@ services:
       - airflow:/opt/airflow
       - ./airflow:/project/airflow:ro
       - ./dbt:/project/dbt:ro
+      - ./llm:/project/llm:ro
       - ./generator:/project/generator:ro
       - ./reports:/project/reports
       - ./data/raw:/data:ro

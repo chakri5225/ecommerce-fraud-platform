@@ -12,8 +12,8 @@ who abuse returns. This project builds the data platform that finds them, on abo
 - [x] 2. CDC ingestion into Snowflake
 - [x] 3. dbt models, tests and snapshots
 - [x] 4. Airflow orchestration
-- [ ] 5. Terraform and GitHub Actions
-- [ ] 6. LLM classification of return reasons
+- [x] 5. Terraform and GitHub Actions
+- [x] 6. LLM classification of return reasons
 - [ ] 7. Power BI dashboard
 
 ## What is real and what is simulated
@@ -139,6 +139,39 @@ Follow [docs/step-5-terraform-ci.md](docs/step-5-terraform-ci.md).
   Airflow pipelines and the Terraform files. It uses made-up data and DuckDB in place of
   Olist and Snowflake, so it needs no passwords. It also fails if the fraud rules stop
   finding the planted fraud.
+
+![GitHub Actions run with three green jobs and Build on Snowflake skipped](docs/images/github-actions-run.png)
+
+*The first run on GitHub: all three test jobs passed. "Build on Snowflake" is optional and
+turned off, so it was skipped.*
+
+## Run step 6
+
+Follow [docs/step-6-llm.md](docs/step-6-llm.md). An LLM reads what customers wrote, in
+Portuguese, and returns a reason from a fixed list as JSON. It reads the simulated return
+messages and the **real** comments on 1 and 2 star reviews. Each different message is sent
+once, email addresses and long numbers are hidden first, and the fraud flags don't depend on it.
+
+Gemini's free tier labelled the comments. Olist's delivery dates give a way to check the labels
+against facts that the model never saw. With the shop at 3 June 2018:
+
+| Reason the AI read | Real comments | Order not delivered when the review was written |
+|---|---|---|
+| Not received | 2,833 | 80% |
+| Late delivery | 809 | 68% |
+| Poor service | 659 | 62% |
+| Other | 512 | 41% |
+| Changed mind | 124 | 31% |
+| Incomplete order | 1,442 | 4% |
+| Wrong size | 143 | 4% |
+| Defective | 782 | 3% |
+| Not as described | 845 | 2% |
+| Wrong item | 822 | 2% |
+
+The pattern makes sense: complaints about the product itself come almost only from orders that
+had arrived, and "not received" mostly from orders that had not. **This is a plausibility check,
+not an accuracy score.** Nobody labelled the comments by hand, so the share of correct labels is
+unknown. "Late delivery" also covers customers who were still waiting.
 
 ## The data
 

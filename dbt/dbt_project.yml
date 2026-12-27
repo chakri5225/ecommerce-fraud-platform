@@ -4,6 +4,10 @@ profile: fraud
 flags:
   send_anonymous_usage_stats: false
 
+on-run-start:
+  - create schema if not exists {{ target.database }}.LLM
+  - "{{ create_message_labels() }}"
+
 models:
   fraud:
     staging:

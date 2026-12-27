@@ -1,6 +1,21 @@
 version: 2
 
 sources:
+  - name: llm
+    description: What the AI model read in each message. llm/classify.py writes it.
+    schema: LLM
+    tables:
+      - name: message_labels
+        columns:
+          - name: message_text
+            data_tests: [unique, not_null]
+          - name: reason
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: [not_received, incomplete_order, wrong_item, late_delivery, defective, not_as_described, wrong_size, changed_mind, poor_service, other]
+
   - name: shop
     description: The shop's tables, copied from Postgres by Airbyte. The answer key is not here.
     database: "{{ env_var('RAW_DATABASE', 'FRAUD_RAW') }}"

@@ -19,6 +19,8 @@ simulate_day -> start_sync -> wait_for_snowflake -> dbt_staging -> dbt_snapshots
 | `score` | Compares the flags with the answer key |
 | `fraud_report` | Lists the returns flagged that day, and saves them in `reports` |
 
+Step 6 adds two more tasks, `classify_messages` and `dbt_reasons`.
+
 A second DAG, `hourly_cdc_check`, fails if too many changes are waiting for Airbyte.
 
 **Airflow and Airbyte don't run together here.** Airflow uses about 1 GB of memory and
