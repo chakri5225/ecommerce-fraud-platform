@@ -4,7 +4,61 @@
 
 Online marketplaces lose money to sellers who fake their own orders and to shoppers
 who abuse returns. This project builds the data platform that finds them, on about
-99,000 real marketplace orders with simulated fraud scenarios added.
+81,000 real marketplace orders with simulated returns and fraud added.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    pg[("<b>Postgres</b><br/>real orders,<br/>simulated returns<br/>and fraud")] -- "Airbyte<br/>CDC" --> raw
+
+    subgraph snowflake [Snowflake]
+        raw[("Raw<br/>tables")] -- "dbt" --> staging[("Staging,<br/>snapshots")] -- "dbt" --> marts[("Fraud<br/>marts")]
+    end
+
+    staging --> llm["<b>Gemini</b><br/>reads why<br/>people complain"] --> marts
+    marts --> bi["<b>Power BI</b><br/>dashboard"]
+    marts --> report["Daily list<br/>of returns<br/>to review"]
+```
+
+| Around the data flow | What it does |
+|---|---|
+| **Docker** | Runs Postgres, Airbyte, dbt, Airflow and the scripts on one laptop |
+| **Airflow** | Runs each day's steps in order, waits for Snowflake to catch up, and checks CDC every hour |
+| **Terraform** | Manages the Snowflake warehouses, databases, roles, logins and spending limit |
+| **GitHub Actions** | Tests the pipeline, the Airflow files and the Terraform files on every push |
+
+## Highlights
+
+- Built an end-to-end fraud detection platform on about 81,000 real Olist marketplace orders,
+  with simulated returns and fraud, using Postgres, Airbyte, Snowflake, dbt, Airflow and Power BI.
+- Replicated 11 Postgres tables to Snowflake with log-based CDC in Airbyte: about 584,000 records
+  in the first load, then only the 1,090 new or changed records for the next day.
+- Built 20 dbt models, including incremental fact tables, with 59 data tests and 2 snapshots that
+  keep the history of every order and return.
+- Wrote rules that flagged simulated fake-seller orders with 99% precision and 91% recall, and
+  simulated return abuse with 74% precision and 72% recall, scored against a separate answer key.
+- Orchestrated the daily run in Airflow with retries and a sensor that waits until Snowflake
+  matches Postgres, plus an hourly check for changes piling up in Postgres.
+- Managed Snowflake with Terraform, importing existing resources without recreating them and
+  giving each tool its own role and key-pair login. Added GitHub Actions tests for every push.
+- Used the Gemini API to sort 8,971 real review comments in Portuguese into fixed reasons as
+  JSON, and checked the labels against delivery dates.
+- Built a four-page Power BI report on sales, return abuse, fake sellers and complaints, stored
+  in Git as text files.
+
+## Skills covered
+
+| Area | Used here |
+|---|---|
+| Data ingestion | Airbyte, change data capture (CDC), Postgres logical replication |
+| Data warehouse | Snowflake: roles, key-pair logins, separate warehouses, spending limit |
+| Transformation | dbt: staging and mart models, incremental models, snapshots, data tests |
+| Orchestration | Airflow: sensors, retries, daily and hourly pipelines |
+| Infrastructure and CI | Terraform, Docker, GitHub Actions |
+| AI | Gemini API with structured JSON output |
+| Reporting | Power BI: star schema, DAX, Power Query |
+| Languages | SQL, Python |
 
 ## Progress
 
@@ -21,9 +75,11 @@ who abuse returns. This project builds the data platform that finds them, on abo
 | Real, from Olist | Simulated by this project |
 |---|---|
 | Orders with their dates and statuses, items, payments, sellers, products, customer areas and review text (2016 to 2018) | Returns, devices, IP addresses and card fingerprints |
-| | About 7,500 extra orders from invented accounts, both fraudulent and honest |
+| | About 7,400 extra orders from invented accounts, both fraudulent and honest |
 | | All fraud, plus the answer key that says where it is |
 
+- These counts are for the shop at 3 June 2018, the last day loaded so far. Olist has 99,441
+  orders in total, and the replay adds the rest day by day.
 - Real orders are loaded unchanged. No real customer or seller is ever marked as a fraudster.
 - Invented orders copy the timing and price level of random real ones, so they blend in.
 - Olist gives no time for statuses such as `canceled`, so the replay assumes two days
@@ -184,7 +240,8 @@ formula or a query. The files hold no data. Power BI loads it from Snowflake whe
 
 ![Overview page with sales, refunds and flagged amounts by month](docs/images/power-bi-overview.png)
 
-*Overview. Real Olist sales, with simulated returns and fraud.*
+*Overview. The 88K orders are about 81,000 real ones and 7,400 simulated ones. All returns and
+all fraud are simulated.*
 
 ![Return abuse page with flagged returns by reason and a list of customers to review](docs/images/power-bi-return-abuse.png)
 
