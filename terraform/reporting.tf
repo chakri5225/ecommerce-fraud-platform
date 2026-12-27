@@ -30,3 +30,23 @@ resource "snowflake_grant_privileges_to_account_role" "report_warehouse" {
     object_name = snowflake_warehouse.report.name
   }
 }
+
+# New in step 7: the login that Power BI uses. It only has REPORT_ROLE, so it can read the
+# finished tables and can't change anything.
+resource "snowflake_service_user" "report" {
+  name              = "REPORT_USER"
+  comment           = "Signs in from Power BI with snowflake/keys/report_key.p8"
+  default_role      = snowflake_account_role.report.name
+  default_warehouse = snowflake_warehouse.report.name
+  rsa_public_key    = trimspace(file(var.report_public_key_file))
+
+  lifecycle {
+    # Snowflake chooses this one
+    ignore_changes = [default_secondary_roles_option]
+  }
+}
+
+resource "snowflake_grant_account_role" "report_to_user" {
+  role_name = snowflake_account_role.report.name
+  user_name = snowflake_service_user.report.name
+}

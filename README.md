@@ -14,7 +14,7 @@ who abuse returns. This project builds the data platform that finds them, on abo
 - [x] 4. Airflow orchestration
 - [x] 5. Terraform and GitHub Actions
 - [x] 6. LLM classification of return reasons
-- [ ] 7. Power BI dashboard
+- [x] 7. Power BI dashboard
 
 ## What is real and what is simulated
 
@@ -172,6 +172,32 @@ The pattern makes sense: complaints about the product itself come almost only fr
 had arrived, and "not received" mostly from orders that had not. **This is a plausibility check,
 not an accuracy score.** Nobody labelled the comments by hand, so the share of correct labels is
 unknown. "Late delivery" also covers customers who were still waiting.
+
+## Run step 7
+
+Follow [docs/step-7-power-bi.md](docs/step-7-power-bi.md). A Power BI report reads the finished
+tables from Snowflake. It has four pages: an overview, return abuse, fake sellers, and what
+customers say. It signs in with its own login, which Terraform makes and which can only read.
+
+The report is saved as text files in [powerbi](powerbi), so Git shows every change to a page, a
+formula or a query. The files hold no data. Power BI loads it from Snowflake when you refresh.
+
+![Overview page with sales, refunds and flagged amounts by month](docs/images/power-bi-overview.png)
+
+*Overview. Real Olist sales, with simulated returns and fraud.*
+
+![Return abuse page with flagged returns by reason and a list of customers to review](docs/images/power-bi-return-abuse.png)
+
+*Return abuse. About one return in six breaks a rule. The list shows whom to review first.*
+
+![Fake sellers page with flagged orders by month and a list of sellers to review](docs/images/power-bi-fake-sellers.png)
+
+*Fake sellers. Twelve sellers stand out, with more than half of their orders flagged.*
+
+![What customers say page with bad reviews by the reason the AI read](docs/images/power-bi-customers.png)
+
+*What customers say. The AI's reasons for real bad reviews, checked against the delivery dates.
+This is not an accuracy score.*
 
 ## The data
 

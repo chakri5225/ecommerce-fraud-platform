@@ -1,0 +1,66 @@
+{
+  "name": "FraudTheme-7c1e4a90.json",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17",
+    "#6a4ce2",
+    "#ec4647"
+  ],
+  "foreground": "#191919",
+  "background": "#FFFFFF",
+  "tableAccent": "#257de0",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontSize": 12,
+            "titleWrap": true
+          }
+        ],
+        "subTitle": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "padding": [
+          {
+            "left": 12,
+            "top": 10,
+            "right": 12,
+            "bottom": 10
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "valueAxis": [
+          {
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F5F5F5"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

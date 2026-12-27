@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["SnowflakeAddress", "Marts", "Readable", "Calendar", "Orders", "Returns", "Customers", "Sellers", "Bad reviews", "Return messages"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Calendar
+ref table Orders
+ref table Returns
+ref table Customers
+ref table Sellers
+ref table 'Bad reviews'
+ref table 'Return messages'
+
+ref cultureInfo en-US
+

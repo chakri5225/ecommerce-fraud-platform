@@ -1,0 +1,107 @@
+/// One row per order and seller. Shop orders are real Olist data, the fraud orders are simulated.
+table Orders
+	lineageTag: ff1a8fbe-0029-5add-b92d-2c90c70d65c7
+
+	/// Orders placed
+	measure 'Order count' = DISTINCTCOUNT(Orders[Order ID])
+		formatString: #,0
+		lineageTag: 3d0b2050-d7e7-5c73-a25b-d55d04c4504b
+
+	/// Value of all orders
+	measure Sales = SUM(Orders[Amount])
+		formatString: \R$ #,0
+		lineageTag: a08c7025-b5fe-595d-aa9c-8bdeb91a2c7f
+
+	/// Orders where the seller seems to be buying from itself
+	measure 'Flagged orders' = CALCULATE([Order count], Orders[Is flagged] = TRUE())
+		formatString: #,0
+		lineageTag: 86dcbe60-e590-574e-8b55-ce60dadd7bcb
+
+	/// Value of the flagged orders
+	measure 'Flagged sales' = CALCULATE([Sales], Orders[Is flagged] = TRUE())
+		formatString: \R$ #,0
+		lineageTag: e4c508df-5399-54b7-b5bb-3a20f245a122
+
+	/// Flagged orders as a share of all orders
+	measure 'Flagged share of orders' = DIVIDE([Flagged orders], [Order count])
+		formatString: 0.0%
+		lineageTag: 38aef9d6-a593-53e0-8403-018bc09cd3d6
+
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: 22262d63-a222-5e9d-b7f8-3fccf84a2c4b
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller ID'
+		dataType: string
+		isHidden
+		lineageTag: 29385918-7827-5b00-97ab-c80a3b700682
+		summarizeBy: none
+		sourceColumn: Seller ID
+
+		annotation SummarizationSetBy = User
+
+	column Amount
+		dataType: double
+		isHidden
+		formatString: \R$ #,0
+		lineageTag: 97244ecb-bcfa-559b-8223-c0ed588f03ce
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Is flagged'
+		dataType: boolean
+		isHidden
+		lineageTag: d0050b51-db2c-5127-8918-8466ec5990a6
+		summarizeBy: none
+		sourceColumn: Is flagged
+
+		annotation SummarizationSetBy = User
+
+	column 'Same device as seller'
+		dataType: boolean
+		lineageTag: b9227cfe-ad29-50ce-9b0a-8af5d4c6ccfb
+		summarizeBy: none
+		sourceColumn: Same device as seller
+
+		annotation SummarizationSetBy = User
+
+	column 'Same IP address as seller'
+		dataType: boolean
+		lineageTag: 492f2886-085c-50ab-9d44-971eade82785
+		summarizeBy: none
+		sourceColumn: Same IP address as seller
+
+		annotation SummarizationSetBy = User
+
+	column 'Order date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 96eeddd2-3d8e-54c9-8ed5-fe3fd28cf035
+		summarizeBy: none
+		sourceColumn: Order date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="FCT_ORDER_RISK", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"ORDER_ID", "SELLER_ID", "AMOUNT", "IS_FLAGGED", "IS_SELLER_DEVICE", "IS_SELLER_IP", "ORDERED_AT"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"ORDER_ID", "Order ID"}, {"SELLER_ID", "Seller ID"}, {"AMOUNT", "Amount"}, {"IS_FLAGGED", "Is flagged"}, {"IS_SELLER_DEVICE", "Same device as seller"}, {"IS_SELLER_IP", "Same IP address as seller"}, {"ORDERED_AT", "Order date"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Order ID", type text}, {"Seller ID", type text}, {"Amount", type number}, {"Is flagged", type logical}, {"Same device as seller", type logical}, {"Same IP address as seller", type logical}, {"Order date", type date}})
+				in
+				    #"Set types"
+
+	annotation PBI_ResultType = Table
+

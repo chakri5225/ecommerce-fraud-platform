@@ -1,0 +1,80 @@
+/// One row per 1 or 2 star review with a comment. The reviews are real Olist data. An AI model chose the reason.
+table 'Bad reviews'
+	lineageTag: c328db02-c4f4-592b-99f3-120cad34e222
+
+	/// Bad reviews with a comment that the AI has read
+	measure 'Bad review count' = COUNTROWS('Bad reviews')
+		formatString: #,0
+		lineageTag: 15b67b9c-d89f-59c7-b871-e5a52696fc20
+
+	/// Share of the reviews written before the order arrived, from Olist delivery dates
+	measure 'Not delivered when written' = DIVIDE(CALCULATE([Bad review count], 'Bad reviews'[Had arrived] = FALSE()), [Bad review count])
+		formatString: 0%
+		lineageTag: 5fb0add0-59ef-548b-9911-8028c3458522
+
+	/// Reviews where the AI read a demand for a refund
+	measure 'Reviews that push for a refund' = CALCULATE([Bad review count], 'Bad reviews'[Pushes for a refund] = TRUE())
+		formatString: #,0
+		lineageTag: 4043c35a-e3c1-562f-bf0d-b33375236019
+
+	column 'Review ID'
+		dataType: string
+		isHidden
+		lineageTag: a6ce97c3-87d5-5dce-90cf-45334033506c
+		summarizeBy: none
+		sourceColumn: Review ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Reason the AI read'
+		dataType: string
+		lineageTag: c0b27b40-8600-577a-b6eb-4496f04f20a8
+		summarizeBy: none
+		sourceColumn: Reason the AI read
+
+		annotation SummarizationSetBy = User
+
+	column 'Pushes for a refund'
+		dataType: boolean
+		isHidden
+		lineageTag: 3052942b-a0a3-597a-a244-1163e849a06a
+		summarizeBy: none
+		sourceColumn: Pushes for a refund
+
+		annotation SummarizationSetBy = User
+
+	column 'Had arrived'
+		dataType: boolean
+		isHidden
+		lineageTag: 1f89b389-27fc-5907-9e64-e1b609061a4d
+		summarizeBy: none
+		sourceColumn: Had arrived
+
+		annotation SummarizationSetBy = User
+
+	column 'Review date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 67698e1b-9b5e-51d5-b893-ced819fa7987
+		summarizeBy: none
+		sourceColumn: Review date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Bad reviews' = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="REVIEW_COMPLAINTS", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"REVIEW_ID", "AI_REASON", "PUSHES_FOR_REFUND", "WAS_DELIVERED", "CREATED_AT"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"REVIEW_ID", "Review ID"}, {"AI_REASON", "Reason the AI read"}, {"PUSHES_FOR_REFUND", "Pushes for a refund"}, {"WAS_DELIVERED", "Had arrived"}, {"CREATED_AT", "Review date"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Review ID", type text}, {"Reason the AI read", type text}, {"Pushes for a refund", type logical}, {"Had arrived", type logical}, {"Review date", type date}}),
+				    #"Readable names" = Table.TransformColumns(#"Set types", {{"Reason the AI read", Readable, type text}})
+				in
+				    #"Readable names"
+
+	annotation PBI_ResultType = Table
+

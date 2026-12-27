@@ -1,0 +1,69 @@
+/// One row per return, with the reason the customer picked and the reason the AI read in the text. All returns are simulated.
+table 'Return messages'
+	lineageTag: e20b6d3c-7ac5-5c93-bfe2-1bc1ae75ce36
+
+	/// Share of the return messages where the AI read the same reason that the customer picked
+	measure 'AI agrees with the customer' = DIVIDE(CALCULATE(COUNTROWS('Return messages'), 'Return messages'[Reasons match] = TRUE()), CALCULATE(COUNTROWS('Return messages'), NOT ISBLANK('Return messages'[Reasons match])))
+		formatString: 0%
+		lineageTag: ea3eb1e6-a4eb-5aca-9fae-ef80ee279ed5
+
+	column 'Return ID'
+		dataType: string
+		isHidden
+		lineageTag: 342d724a-611b-5cf3-a333-91fddac041e5
+		summarizeBy: none
+		sourceColumn: Return ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Reason the customer picked'
+		dataType: string
+		lineageTag: 2d70cf5f-2a9e-5fba-8af3-d7e099049421
+		summarizeBy: none
+		sourceColumn: Reason the customer picked
+
+		annotation SummarizationSetBy = User
+
+	column 'Reason the AI read'
+		dataType: string
+		lineageTag: b68accd5-cf50-5b31-9585-d771cd0a59cd
+		summarizeBy: none
+		sourceColumn: Reason the AI read
+
+		annotation SummarizationSetBy = User
+
+	column 'Reasons match'
+		dataType: boolean
+		isHidden
+		lineageTag: fa2f41a6-6b57-54c4-a925-ef29143d8b1e
+		summarizeBy: none
+		sourceColumn: Reasons match
+
+		annotation SummarizationSetBy = User
+
+	column 'Request date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 46759ecf-fcba-55c4-8846-9fc2e91a2e80
+		summarizeBy: none
+		sourceColumn: Request date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Return messages' = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="RETURN_REASONS", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"RETURN_ID", "PICKED_REASON", "AI_REASON", "REASONS_MATCH", "REQUESTED_AT"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"RETURN_ID", "Return ID"}, {"PICKED_REASON", "Reason the customer picked"}, {"AI_REASON", "Reason the AI read"}, {"REASONS_MATCH", "Reasons match"}, {"REQUESTED_AT", "Request date"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Return ID", type text}, {"Reason the customer picked", type text}, {"Reason the AI read", type text}, {"Reasons match", type logical}, {"Request date", type date}}),
+				    #"Readable names" = Table.TransformColumns(#"Set types", {{"Reason the customer picked", Readable, type text}, {"Reason the AI read", Readable, type text}})
+				in
+				    #"Readable names"
+
+	annotation PBI_ResultType = Table
+

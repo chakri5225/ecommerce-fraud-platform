@@ -1,0 +1,24 @@
+relationship 65266a33-d7bc-5cc1-8ba2-4e4a10c02be7
+	fromColumn: Orders.'Order date'
+	toColumn: Calendar.Date
+
+relationship ab5b2744-3b74-595b-98e7-d4840ed44574
+	fromColumn: Returns.'Request date'
+	toColumn: Calendar.Date
+
+relationship bd7a4d7a-ba8e-54f7-8a7a-1bc866f55adf
+	fromColumn: 'Bad reviews'.'Review date'
+	toColumn: Calendar.Date
+
+relationship 8f7a13f9-a957-5173-9589-448821770549
+	fromColumn: 'Return messages'.'Request date'
+	toColumn: Calendar.Date
+
+relationship 0a495031-4aaf-52ff-8c3b-f0f52975fba8
+	fromColumn: Orders.'Seller ID'
+	toColumn: Sellers.'Seller ID'
+
+relationship 8db19f9c-e756-5895-b42a-9221be675ea2
+	fromColumn: Returns.'Customer ID'
+	toColumn: Customers.'Customer ID'
+

@@ -16,6 +16,9 @@ dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
 
+# Power BI keeps a copy of the data and your own settings here
+powerbi/**/.pbi/
+
 # Terraform's record of the real account. Commit .terraform.lock.hcl, but not these.
 terraform/*.tfstate*
 terraform/.terraform/

@@ -1,0 +1,65 @@
+/// One row per seller.
+table Sellers
+	lineageTag: 7083a433-9d4f-5eb4-b254-5677fd0d9cf2
+
+	/// Sellers with at least five flagged orders that make up 20% or more of their orders, and an order in the chosen dates
+	measure 'High-risk sellers' = CALCULATE(DISTINCTCOUNT(Orders[Seller ID]), Sellers[Seller risk] = "High")
+		formatString: #,0
+		lineageTag: 2fb9896d-4fa2-5ecc-b17c-ca006b897fe8
+
+	column 'Seller ID'
+		dataType: string
+		isKey
+		lineageTag: cd21af0f-5021-5540-8776-e44bfbd18158
+		summarizeBy: none
+		sourceColumn: Seller ID
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: d498bd4c-cb9f-5c30-b47a-c0e08ca24d9e
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = User
+
+	column State
+		dataType: string
+		lineageTag: 6a5261ed-e74c-5bc0-8545-d70614a2f0ea
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = User
+
+	column 'Seller risk'
+		dataType: string
+		lineageTag: 2786c5b3-87eb-50c4-b527-0f857268d1e8
+		summarizeBy: none
+		sourceColumn: Seller risk
+
+		annotation SummarizationSetBy = User
+
+	column '5-star share'
+		dataType: double
+		formatString: 0%
+		lineageTag: 117198e0-6492-50a7-a498-ed26b6f4179c
+		summarizeBy: none
+		sourceColumn: 5-star share
+
+		annotation SummarizationSetBy = User
+
+	partition Sellers = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="SELLER_RISK", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"SELLER_ID", "CITY", "STATE", "RISK_LEVEL", "FIVE_STAR_SHARE"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"SELLER_ID", "Seller ID"}, {"CITY", "City"}, {"STATE", "State"}, {"RISK_LEVEL", "Seller risk"}, {"FIVE_STAR_SHARE", "5-star share"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Seller ID", type text}, {"City", type text}, {"State", type text}, {"Seller risk", type text}, {"5-star share", type number}}),
+				    #"Readable names" = Table.TransformColumns(#"Set types", {{"Seller risk", Readable, type text}})
+				in
+				    #"Readable names"
+
+	annotation PBI_ResultType = Table
+

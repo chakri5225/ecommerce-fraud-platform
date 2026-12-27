@@ -1,0 +1,44 @@
+/// Every date in the years that have orders or returns
+table Calendar
+	lineageTag: 63c6e6bc-22a2-5f87-b23d-5c5697f827ed
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: b3175f87-41a1-5108-9b33-a28cfb2666d9
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: b27ebc26-d173-5f04-849a-dff1bc4408f3
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="DAILY_SUMMARY", Kind="Table"]}[Data],
+				    #"Known days" = List.Buffer(List.Transform(Table.SelectColumns(Source, {"DAY"})[DAY], Date.From)),
+				    #"First day" = Date.StartOfYear(List.Min(#"Known days")),
+				    #"Last day" = Date.EndOfYear(List.Max(#"Known days")),
+				    #"All days" = List.Dates(#"First day", Duration.Days(#"Last day" - #"First day") + 1, #duration(1, 0, 0, 0)),
+				    #"Made table" = Table.FromList(#"All days", Splitter.SplitByNothing(), type table [Date = date]),
+				    #"Added month" = Table.AddColumn(#"Made table", "Month", each Date.StartOfMonth([Date]), type date)
+				in
+				    #"Added month"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 480.55440549093976,
+            "y": -50
+          },
+          "nodeIndex": "Bad reviews",
+          "nodeLineageTag": "c328db02-c4f4-592b-99f3-120cad34e222",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 367.99093544711059,
+            "y": 553.65146525660975
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "63c6e6bc-22a2-5f87-b23d-5c5697f827ed",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 947.89100881151012,
+            "y": 1032.3035470001641
+          },
+          "nodeIndex": "Customers",
+          "nodeLineageTag": "1004d17b-678c-51a7-afe4-23a7dcd7fadd",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 555.49666070563535
+          },
+          "nodeIndex": "Orders",
+          "nodeLineageTag": "ff1a8fbe-0029-5add-b92d-2c90c70d65c7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 578.0446344390183,
+            "y": 275.2318568267043
+          },
+          "nodeIndex": "Return messages",
+          "nodeLineageTag": "e20b6d3c-7ac5-5c93-bfe2-1bc1ae75ce36",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 658.00595411519021,
+            "y": 730.65370175801024
+          },
+          "nodeIndex": "Returns",
+          "nodeLineageTag": "1635dfc5-7405-5459-9bd3-d0d78b0f4054",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 194.83407159942266,
+            "y": 275.3849195931457
+          },
+          "nodeIndex": "Sellers",
+          "nodeLineageTag": "7083a433-9d4f-5eb4-b254-5677fd0d9cf2",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

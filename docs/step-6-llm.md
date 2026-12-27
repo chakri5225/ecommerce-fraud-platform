@@ -8,7 +8,7 @@ It reads two kinds of messages:
 
 | Messages | Real or simulated | Different texts |
 |---|---|---|
-| Typed with a return | Simulated, from a small set of sentences | 23 |
+| Typed with a return | Simulated, from a small set of sentences | 26 |
 | Comments on 1 and 2 star reviews | **Real**, from Olist | about 8,600 so far |
 
 The real comments are the real test: they have typos, slang and several problems at once.
@@ -36,8 +36,9 @@ LLM_API_KEY=
 Keep the key private, like a password. Git ignores `.env`.
 
 **What Google sees:** on the free tier, Google may use the messages to improve its products.
-These reviews are already public and have no customer names attached. The script also hides
-email addresses and long numbers before sending. For private customer data, use a paid plan.
+The reviews are already public, and the script hides email addresses and long numbers before
+sending. It doesn't find names, and some customers sign their comment, so those names do
+reach Google. For private customer data, remove names first and use a paid plan.
 
 ## Part B: try it on 100 messages
 

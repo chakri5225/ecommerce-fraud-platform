@@ -25,6 +25,12 @@ variable "private_key_file" {
   default     = "/keys/terraform_key.p8"
 }
 
+variable "report_public_key_file" {
+  description = "The public half of the key Power BI signs in with. The snowflake-keys command makes it."
+  type        = string
+  default     = "/keys/report_key.pub"
+}
+
 locals {
   account      = trimsuffix(trimsuffix(trimprefix(trimspace(var.snowflake_account), "https://"), "/"), ".snowflakecomputing.com")
   organization = split("-", local.account)[0]

@@ -1,0 +1,49 @@
+/// One row per person.
+table Customers
+	lineageTag: 1004d17b-678c-51a7-afe4-23a7dcd7fadd
+
+	/// Customers with two or more flagged returns who returned something in the chosen dates
+	measure 'High-risk customers' = CALCULATE(DISTINCTCOUNT(Returns[Customer ID]), Customers[Customer risk] = "High")
+		formatString: #,0
+		lineageTag: 82b31391-3ada-5e2e-84e0-8804a156620e
+
+	column 'Customer ID'
+		dataType: string
+		isKey
+		lineageTag: 32ebb7aa-c3f1-5254-9ccd-c2a1e51b0ce6
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer risk'
+		dataType: string
+		lineageTag: 98476dea-8d57-5ec3-8a7c-41c7ba1cef31
+		summarizeBy: none
+		sourceColumn: Customer risk
+
+		annotation SummarizationSetBy = User
+
+	column 'People on the device'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2616c383-fe8e-563d-a50a-5d5972e35877
+		summarizeBy: none
+		sourceColumn: People on the device
+
+		annotation SummarizationSetBy = User
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="CUSTOMER_RISK", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"PERSON_ID", "RISK_LEVEL", "PEOPLE_ON_DEVICE"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"PERSON_ID", "Customer ID"}, {"RISK_LEVEL", "Customer risk"}, {"PEOPLE_ON_DEVICE", "People on the device"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Customer ID", type text}, {"Customer risk", type text}, {"People on the device", Int64.Type}}),
+				    #"Readable names" = Table.TransformColumns(#"Set types", {{"Customer risk", Readable, type text}})
+				in
+				    #"Readable names"
+
+	annotation PBI_ResultType = Table
+

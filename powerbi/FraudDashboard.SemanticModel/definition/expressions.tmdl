@@ -1,0 +1,26 @@
+/// Your Snowflake address, such as yourorg-youraccount.snowflakecomputing.com
+expression SnowflakeAddress = "yourorg-youraccount.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3825cdf4-4084-52cb-9942-74636a9abaa1
+
+	annotation PBI_ResultType = Text
+
+/// The finished tables that dbt builds. Every table in this file reads from here.
+expression Marts =
+		let
+		    Source = Snowflake.Databases(SnowflakeAddress, "REPORT_WH", [Role="REPORT_ROLE", Implementation="2.0"]),
+		    Analytics = Source{[Name="FRAUD_ANALYTICS", Kind="Database"]}[Data],
+		    Schema = Analytics{[Name="MARTS", Kind="Schema"]}[Data]
+		in
+		    Schema
+	lineageTag: b4eae19a-6b69-5bef-8fc2-454d7d6bb1f7
+
+	annotation PBI_ResultType = Table
+
+/// Turns a code such as empty_box into Empty box
+expression Readable =
+		(code as nullable text) as nullable text =>
+		    if code = null then null else Text.Upper(Text.Start(code, 1)) & Text.Replace(Text.Middle(code, 1), "_", " ")
+	lineageTag: 710c2113-4754-5bc6-b9c9-690487012e5c
+
+	annotation PBI_ResultType = Function
+

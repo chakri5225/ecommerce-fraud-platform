@@ -1,0 +1,113 @@
+/// One row per returned item. All returns are simulated.
+table Returns
+	lineageTag: 1635dfc5-7405-5459-9bd3-d0d78b0f4054
+
+	/// Items sent back or claimed as not received
+	measure 'Return count' = COUNTROWS(Returns)
+		formatString: #,0
+		lineageTag: ea1944c3-a713-54f4-b306-27dfd31df91d
+
+	/// Money asked for in all returns
+	measure Refunds = SUM(Returns[Refund amount])
+		formatString: \R$ #,0
+		lineageTag: e1f77b1d-16aa-5657-a280-ad9b6e3c76fd
+
+	/// Returns that break at least one rule
+	measure 'Flagged returns' = CALCULATE([Return count], Returns[Is flagged] = TRUE())
+		formatString: #,0
+		lineageTag: a2f03274-b316-596a-8b82-c2172b1253dd
+
+	/// Money asked for in the flagged returns
+	measure 'Flagged refunds' = CALCULATE([Refunds], Returns[Is flagged] = TRUE())
+		formatString: \R$ #,0
+		lineageTag: cdc3aba9-8bbe-5efa-a9c9-0e3e54764961
+
+	/// Money asked for in returns that break no rule
+	measure 'Other refunds' = CALCULATE([Refunds], Returns[Is flagged] = FALSE())
+		formatString: \R$ #,0
+		lineageTag: 6f63be3b-bf25-5104-a6c6-82ed817fe0ef
+
+	/// Flagged returns as a share of all returns
+	measure 'Flagged share of returns' = DIVIDE([Flagged returns], [Return count])
+		formatString: 0.0%
+		lineageTag: 31e92ff0-5c48-50b1-bd28-2a77c5464d48
+
+	column 'Return ID'
+		dataType: string
+		isHidden
+		lineageTag: c8c3b143-4051-542a-9f9f-52b44043adf9
+		summarizeBy: none
+		sourceColumn: Return ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 1402ab0f-e3bb-5040-b7a7-8fde614841c5
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 632ac841-c744-51a2-bbf8-77e5c5738418
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column 'Why it was flagged'
+		dataType: string
+		lineageTag: 8034fe1a-02ea-52ef-8bbc-db4e5ab718e8
+		summarizeBy: none
+		sourceColumn: Why it was flagged
+
+		annotation SummarizationSetBy = User
+
+	column 'Refund amount'
+		dataType: double
+		isHidden
+		formatString: \R$ #,0
+		lineageTag: 3cbe4cab-3215-5722-8700-e448d73b5c4b
+		summarizeBy: none
+		sourceColumn: Refund amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Is flagged'
+		dataType: boolean
+		isHidden
+		lineageTag: b94b8dc9-60a6-55c8-8e79-d79f04368640
+		summarizeBy: none
+		sourceColumn: Is flagged
+
+		annotation SummarizationSetBy = User
+
+	column 'Request date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 8a438ddd-940b-5e9c-8b2c-b4ced25acc23
+		summarizeBy: none
+		sourceColumn: Request date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Returns = m
+		mode: import
+		source =
+				let
+				    Source = Marts{[Name="FCT_RETURN_RISK", Kind="Table"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Source, {"RETURN_ID", "PERSON_ID", "CATEGORY", "MAIN_REASON", "REFUND_AMOUNT", "IS_FLAGGED", "REQUESTED_AT"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"RETURN_ID", "Return ID"}, {"PERSON_ID", "Customer ID"}, {"CATEGORY", "Category"}, {"MAIN_REASON", "Why it was flagged"}, {"REFUND_AMOUNT", "Refund amount"}, {"IS_FLAGGED", "Is flagged"}, {"REQUESTED_AT", "Request date"}}),
+				    #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Return ID", type text}, {"Customer ID", type text}, {"Category", type text}, {"Why it was flagged", type text}, {"Refund amount", type number}, {"Is flagged", type logical}, {"Request date", type date}}),
+				    #"Readable names" = Table.TransformColumns(#"Set types", {{"Category", Readable, type text}, {"Why it was flagged", Readable, type text}})
+				in
+				    #"Readable names"
+
+	annotation PBI_ResultType = Table
+

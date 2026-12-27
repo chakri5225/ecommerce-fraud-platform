@@ -92,8 +92,8 @@ A warehouse is only computing power. Changing its type doesn't touch your data.
   delete or recreate one, Terraform stops with an error.
 - Terraform doesn't manage the tables. Airbyte and dbt make those.
 - `terraform.tfstate` is Terraform's record of your account. It stays on your computer. If
-  you lose it, run `plan` again and Terraform imports everything again. `REPORT_WH` and
-  `REPORT_ROLE` would then need to be imported or deleted first.
+  you lose it, run `plan` again and Terraform imports everything again. `REPORT_WH`,
+  `REPORT_ROLE` and `REPORT_USER` would then need to be imported or deleted first.
 
 ## Part D: tests on GitHub
 
