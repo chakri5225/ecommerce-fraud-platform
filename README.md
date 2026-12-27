@@ -1,5 +1,7 @@
 # E-commerce Fraud and Return Abuse Platform
 
+[![Tests](https://github.com/chakri5225/ecommerce-fraud-platform/actions/workflows/tests.yml/badge.svg)](https://github.com/chakri5225/ecommerce-fraud-platform/actions/workflows/tests.yml)
+
 Online marketplaces lose money to sellers who fake their own orders and to shoppers
 who abuse returns. This project builds the data platform that finds them, on about
 99,000 real marketplace orders with simulated fraud scenarios added.
@@ -125,6 +127,18 @@ waits until Snowflake matches Postgres, however the sync was started, and then c
 
 *A finished daily run on real Snowflake. The 1m 22s covers only the last part of the run, from
 dbt onward. It leaves out the Airbyte sync, which ran while Airflow was stopped.*
+
+## Run step 5
+
+Follow [docs/step-5-terraform-ci.md](docs/step-5-terraform-ci.md).
+
+- **Terraform** describes the Snowflake warehouses, databases, roles, logins, permissions and
+  spending limit. It took over the ones that already existed without recreating them, and it
+  refuses to delete them.
+- **GitHub Actions** tests every push: the full pipeline from Postgres through dbt, the
+  Airflow pipelines and the Terraform files. It uses made-up data and DuckDB in place of
+  Olist and Snowflake, so it needs no passwords. It also fails if the fraud rules stop
+  finding the planted fraud.
 
 ## The data
 

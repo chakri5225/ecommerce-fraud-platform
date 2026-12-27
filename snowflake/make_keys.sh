@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes the keys that Airbyte and dbt use to sign in to Snowflake, and setup scripts with
+# Makes the keys that Airbyte, dbt and Terraform use to sign in to Snowflake, and setup scripts with
 # the public halves filled in. Everything goes to snowflake/keys, which Git ignores.
 set -eu
 cd /snowflake
@@ -21,10 +21,12 @@ make() {  # private key file, template, setup script
 
 make private_key.p8 setup.template.sql setup.sql
 make dbt_key.p8 dbt_setup.template.sql dbt_setup.sql
+make terraform_key.p8 terraform_setup.template.sql terraform_setup.sql
 
 # Airflow runs as an ordinary user, not as root. It reads dbt's key through its group.
 chmod 640 keys/dbt_key.p8
 
 echo
-echo "Scripts for Snowflake: snowflake/keys/setup.sql (Airbyte), snowflake/keys/dbt_setup.sql (dbt)"
+echo "Scripts for Snowflake, in snowflake/keys: setup.sql (Airbyte), dbt_setup.sql (dbt),"
+echo "terraform_setup.sql (Terraform)"
 echo "Never share the .p8 files."

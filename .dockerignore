@@ -3,3 +3,4 @@ data
 reports
 snowflake/keys
 dbt/target
+terraform

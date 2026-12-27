@@ -1,0 +1,9 @@
+# The automatic tests run the dbt models on DuckDB, so they need no Snowflake account
+fraud:
+  target: ci
+  outputs:
+    ci:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_FILE') }}"
+      schema: DEV
+      threads: 4

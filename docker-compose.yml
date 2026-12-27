@@ -73,6 +73,19 @@ services:
       postgres:
         condition: service_healthy
 
+  # Runs only when you call it: docker compose run --rm terraform plan
+  terraform:
+    image: hashicorp/terraform:1.17.3
+    profiles: ["tools"]
+    working_dir: /terraform
+    environment:
+      TF_VAR_snowflake_account: ${SNOWFLAKE_ACCOUNT:-}
+      TF_DATA_DIR: /downloads     # keeps the large Snowflake plugin out of the project folder
+    volumes:
+      - ./terraform:/terraform
+      - terraform:/downloads
+      - ./snowflake/keys:/keys:ro
+
   # Start: docker compose up -d --build airflow     Open: http://localhost:8080
   airflow:
     build:
@@ -119,3 +132,4 @@ services:
 volumes:
   airflow:
   pgdata:
+  terraform:
